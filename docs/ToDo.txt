@@ -1,0 +1,8 @@
+What we need to do : 
+1. JSP Webserver .
+2. Appointment Microservice.
+3. Doctor&Schedule Microservice
+4. Billing Microservice
+5. Patient Microservice
+6. Notification Microservice
+

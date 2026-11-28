@@ -1,0 +1,10 @@
+Phase 1 : 
+
+
+1. Database.
+2. Sample-Data.
+3. Doctor & Schedule Service (all endpoints).
+4. Patient Service (register, login, profile, visits).
+5. Billing `GET /plans`. 
+6. /health endpoint on all 5 services.
+7. Four JSP files :  register , login , index ,slots.
