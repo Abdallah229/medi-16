@@ -38,8 +38,7 @@ def release_slot(slot_id):
 
 @app.get("/health") 
 def get_health():
-    return {}
-
+    return jsonify({"service" : "doctors" , "status" : "UP"}) ,200
 
 
 
