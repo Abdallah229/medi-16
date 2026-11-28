@@ -1,8 +1,11 @@
+for the postman collection -> create a script that 
+takes normal JSON bodies and convert them into raw json string.
+
 Phase 1 : 
 
 
-1. Database.
-2. Sample-Data.
+1. Database. [Done] 
+2. Sample-Data.[Done]
 3. Doctor & Schedule Service (all endpoints).
 4. Patient Service (register, login, profile, visits).
 5. Billing `GET /plans`. 

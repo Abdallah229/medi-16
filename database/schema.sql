@@ -71,3 +71,9 @@ CREATE TABLE notification_log (
   message         TEXT NOT NULL,
   sent_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 
+-- Create a limited database user for your services
+CREATE USER IF NOT EXISTS 'clinic_user'@'localhost' IDENTIFIED BY 'HoodRatz4ever';
+GRANT SELECT, INSERT, UPDATE ON clinic_system.* TO 'clinic_user'@'localhost';
+FLUSH PRIVILEGES;
