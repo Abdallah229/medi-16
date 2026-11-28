@@ -1,0 +1,61 @@
+# ---------- Secrets (never commit) ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# ---------- Java / JSP / Tomcat ----------
+*.class
+*.log
+*.war
+target/
+build/
+dist/
+out/
+bin/
+.gradle/
+# Tomcat working files
+work/
+temp/
+# Keep libraries the webapp needs (e.g. gson.jar in WEB-INF/lib)
+!**/WEB-INF/lib/*.jar
+
+# ---------- IDEs ----------
+# IntelliJ
+.idea/
+*.iml
+# Eclipse
+.classpath
+.project
+.settings/
+# NetBeans
+nbproject/private/
+nbbuild/
+nbdist/
+nbactions.xml
+# VS Code
+.vscode/
+
+# ---------- OS files ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Submission archives ----------
+# The phase zips (medibook-TphaseN.zip) are built from the repo, not committed
+*.zip
