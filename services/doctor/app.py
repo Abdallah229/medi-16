@@ -1,15 +1,48 @@
 from flask import Flask, request, jsonify
+import mysql.connector
 import config
 app = Flask(__name__) 
 
 def get_db_connection():
-    return "Connected to db"
+    connection = mysql.connector.connect(**config.DB_CONFIG) # Unpacking the DB configurations
+    return connection
 
+def error_response(status, code, message):
+    return jsonify({"error": {"code": code, "message": message}}), status
 
 @app.get("/api/doctors" ) 
 def get_doctors():
-    specialty = request.args.get("specialty")
-    return []
+    specialty = request.args.get("specialty")  # getting the optional specialty attribute
+    #  Writing the SQL query
+    sql_query = "SELECT doctor_id, name, specialty, consultation_fee, room  FROM doctors"
+    db_conn = None
+    params =[]
+    # Execute the query
+    if specialty: 
+        sql_query+=" WHERE specialty = %s"
+        params.append(specialty)
+    
+    try:
+        #  Establish the db connection
+        db_conn = get_db_connection() 
+        #  Getting the cursor for parametrized SQL
+        cursor = db_conn.cursor(dictionary=True )
+        cursor.execute(sql_query,params)
+         #  fetching the doctors
+        doctors= cursor.fetchall()
+        # closing the connection
+        db_conn.close()
+    except mysql.connector.Error as exc:
+        app.logger.error("Database error in get_doctors: %s", exc)
+        return error_response(503, "SERVICE_UNAVAILABLE", "Could not read doctors from the database")
+    finally:
+        if db_conn is not None and db_conn.is_connected():
+            db_conn.close()
+            
+    for doctor in doctors: 
+        doctor["consultation_fee"] = float(doctor["consultation_fee"])
+    #  returning the doctor list
+    return jsonify(doctors),200
 
 @app.get("/api/doctors/<int:doctor_id>")
 def get_doctor(doctor_id):
@@ -44,4 +77,4 @@ def get_health():
 
 
 if (__name__ == "__main__") :
-    app.run(config.SERVICE_PORT)
+    app.run(port = config.SERVICE_PORT)
