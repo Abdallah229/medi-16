@@ -1,3 +1,4 @@
+USE clinic_system;  -- Selecting the database
 
 INSERT INTO doctors (name, specialty, consultation_fee, room) VALUES
 ('Dr. Mona Khaled', 'Cardiology',  600.00, 'A-101'),

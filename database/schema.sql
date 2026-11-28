@@ -1,3 +1,4 @@
+DROP DATABASE IF EXISTS clinic_system;
 CREATE DATABASE clinic_system;
 USE clinic_system;
 -- Doctor & Schedule Service
@@ -35,8 +36,6 @@ CREATE TABLE appointments (
   doctor_id      INT NOT NULL,
   slot_id        INT NOT NULL,
   reason         VARCHAR(255),
-Page 6 of 20
-SOA Project: Clinic Appointment System
   status         ENUM('CONFIRMED','CANCELLED','COMPLETED') NOT NULL DEFAULT 
 'CONFIRMED',
   created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

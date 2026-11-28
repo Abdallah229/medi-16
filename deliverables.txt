@@ -8,3 +8,21 @@ Phase 1 :
 5. Billing `GET /plans`. 
 6. /health endpoint on all 5 services.
 7. Four JSP files :  register , login , index ,slots.
+
+
+-- Dependencies needed 
+
+The PDF pins very few versions. Here is everything it names:
+
+| Dependency | Version in the PDF |
+|---|---|
+| Python | 3.8+ |
+| Flask (`flask`) | no version given |
+| `mysql-connector-python` | no version given |
+| `requests` | no version given |
+| `werkzeug` (password hashing) | no version given |
+| MySQL | 8.0 |
+| Apache Tomcat | 10.x |
+| Jakarta Servlets | Named without a version (the Jakarta namespace comes with Tomcat 10.x) |
+| `java.net.http.HttpClient` | built into Java, no version given |
+| Gson or `org.json` | either one, no version given |

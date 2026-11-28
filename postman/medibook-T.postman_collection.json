@@ -1,0 +1,120 @@
+{
+    "info": {
+        "name": "medibook-T",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "MediBook-T collection. A Predefined postman requests for testing the different endpoints"
+    },
+    "variable": [
+        {
+            "key": "patient_url",
+            "value": "http://localhost:5004"
+        },
+        {
+            "key": "patient_id",
+            "value": "1"
+        }
+    ],
+    "item": [
+        {
+            "name": "Adding The Patients Sample Data",
+            "item": [
+                {
+                    "name": "Register - no insurance",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{patient_url}}/api/patients/register",
+                            "host": [
+                                "{{patient_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "patients",
+                                "register"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Hossam Hataba Akram\",\n  \"email\": \"hoss@noinsurance,.com\",\n  \"phone\": \"01011111111\",\n  \"password\": \"hossarakmhataba\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Register - BASIC plan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{patient_url}}/api/patients/register",
+                            "host": [
+                                "{{patient_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "patients",
+                                "register"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Mona Yassir\",\n  \"email\": \"mona@basic.com\",\n  \"phone\": \"01022222222\",\n  \"password\": \"monayassir123\",\n  \"insurance_plan_code\": \"BASIC\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Register - GOLD plan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{patient_url}}/api/patients/register",
+                            "host": [
+                                "{{patient_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "patients",
+                                "register"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Ahmed Mohammed\",\n  \"email\": \"ahmedmohammed@gold.com\",\n  \"phone\": \"01033333333\",\n  \"password\": \"ahmedmohamed\",\n  \"insurance_plan_code\": \"GOLD\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
