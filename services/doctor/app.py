@@ -13,9 +13,9 @@ def error_response(status, code, message):
 
 def slot_to_json(slot):
     # Convert the TIME type
-    slot["start_time"] = (slot["start_time"]).strftime('%H:%M')
-    # Convert he DATE to iosFormat
-    slot["slot_date"] = (datetime.min + slot["start_time"]).strftime("%H:%M")
+    slot["start_time"] = (datetime.min + slot["start_time"]).strftime("%H:%M")
+    #  Convert the DATE type to datetime.date -> "YYYY-MM-DD"
+    slot["slot_date"] = slot["slot_date"].isoformat()    
     # Note: Enum does not need to be converted as it is returned as a string
     return slot
     
@@ -97,9 +97,49 @@ def get_doctor(doctor_id):
     return jsonify(doctor),200
 
 @app.get("/api/doctors/<int:doctor_id>/slots")
-def get_slots_sorted_by_date(doctor_id,):
-    date = request.args.get("date")
-    return []
+def get_slots_sorted_by_date(doctor_id):
+    date = request.args.get("date")          
+    if date:
+        try:
+            datetime.strptime(date, "%Y-%m-%d")      # validates the format
+        except ValueError:
+            return error_response(400, "VALIDATION_ERROR", "date must be in YYYY-MM-DD format")
+
+    doctor_select_query = "SELECT doctor_id FROM doctors WHERE doctor_id = %s"
+    slots_select_query ="SELECT slot_id, doctor_id, slot_date, start_time, status FROM slots WHERE doctor_id = %s AND status = 'AVAILABLE'"
+    params =  [doctor_id]
+    if date :
+        slots_select_query += " AND slot_date = %s"
+        params.append(date)
+    slots_select_query += " ORDER BY slot_date ASC, start_time ASC"
+    db_conn = None 
+
+    try :
+        db_conn = get_db_connection() 
+        cursor = db_conn.cursor(dictionary= True) 
+        #  Checking if the doctor exist
+        cursor.execute(doctor_select_query,[doctor_id])
+        if not cursor.fetchone() : 
+           cursor.close()
+           return error_response(404,"NOT_FOUND", f"Doctor {doctor_id} not found")
+        
+        
+        cursor.execute(slots_select_query, params)
+        slots = cursor.fetchall()
+        cursor.close()
+    except mysql.connector.Error as exc :
+        app.logger.error("Database error in get_slots_sorted_by_date: %s" , exc)
+        return error_response(503 , "SERVICE_UNAVAILABLE","Could not read the slots from the database")
+    finally : 
+        if db_conn is not None and db_conn.is_connected():
+            db_conn.close()
+    
+    for slot in slots: 
+        slot = slot_to_json(slot)
+        
+    return jsonify(slots)        
+        
+        
 
 @app.get("/api/slots/<int:slot_id>")
 def get_slot(slot_id):
@@ -126,7 +166,7 @@ def get_slot(slot_id):
     return jsonify(slot_to_json(slot)),200
 
 def change_slot_status(current_status,target_status,slot_id,conflict_code , conflict_message):
-    update_query ="UPDATE slots SET status = %s  WHERE slot_id = %s AND status = current"
+    update_query ="UPDATE slots SET status = %s  WHERE slot_id = %s AND status = %s"
     select_query = "SELECT slot_id, doctor_id, slot_date, start_time, status FROM slots WHERE slot_id = %s"
     update_params = [target_status,slot_id,current_status]
     select_params =[slot_id]
@@ -139,7 +179,7 @@ def change_slot_status(current_status,target_status,slot_id,conflict_code , conf
         is_updated = cursor.rowcount == 1
         #  Reading the current status of the slot
         cursor.execute(select_query,select_params)
-        slot = cursor.fetchone
+        slot = cursor.fetchone()
         cursor.close()
     except mysql.connector.Error as exc: 
         app.logger.error("Database error in change_slot_status: %s", exc)
@@ -164,7 +204,7 @@ def change_slot_status(current_status,target_status,slot_id,conflict_code , conf
 @app.put("/api/slots/<int:slot_id>/reserve")
 def reserve_slot(slot_id) :
   return change_slot_status(current_status='AVAILABLE' , target_status='BOOKED' 
-                            ,conflict_code="SLOT_UNAVAILABLE", 
+                            ,conflict_code="SLOT_NOT_AVAILABLE", 
                             conflict_message=f"Slot {slot_id} is already booked")
     
         
