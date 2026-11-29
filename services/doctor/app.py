@@ -137,7 +137,7 @@ def get_slots_sorted_by_date(doctor_id):
     for slot in slots: 
         slot = slot_to_json(slot)
         
-    return jsonify(slots)        
+    return jsonify(slots), 200       
         
         
 
@@ -203,7 +203,9 @@ def change_slot_status(current_status,target_status,slot_id,conflict_code , conf
     
 @app.put("/api/slots/<int:slot_id>/reserve")
 def reserve_slot(slot_id) :
-  return change_slot_status(current_status='AVAILABLE' , target_status='BOOKED' 
+  return change_slot_status(slot_id=slot_id,
+                            current_status='AVAILABLE' , 
+                            target_status='BOOKED' 
                             ,conflict_code="SLOT_NOT_AVAILABLE", 
                             conflict_message=f"Slot {slot_id} is already booked")
     
@@ -212,7 +214,7 @@ def reserve_slot(slot_id) :
 
 @app.put("/api/slots/<int:slot_id>/release")
 def release_slot(slot_id):
-   return change_slot_status(current_status='BOOKED' , 
+   return change_slot_status(slot_id= slot_id,current_status='BOOKED' , 
                              target_status='AVAILABLE', conflict_code="INVALID_STATUS",
                              conflict_message= f"Slot {slot_id} is not booked")
 
