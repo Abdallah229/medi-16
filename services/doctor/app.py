@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 import mysql.connector
 import config
+from datetime import datetime
 app = Flask(__name__) 
 
 def get_db_connection():
@@ -10,6 +11,14 @@ def get_db_connection():
 def error_response(status, code, message):
     return jsonify({"error": {"code": code, "message": message}}), status
 
+def slot_to_json(slot):
+    # Convert the TIME type
+    slot["start_time"] = (slot["start_time"]).strftime('%H:%M')
+    # Convert he DATE to iosFormat
+    slot["slot_date"] = (datetime.min + slot["start_time"]).strftime("%H:%M")
+    # Note: Enum does not need to be converted as it is returned as a string
+    return slot
+    
 @app.errorhandler(404) 
 def handle_404(e): 
     return error_response(404, "NOT_FOUND" , "Resource Not found")
@@ -45,6 +54,7 @@ def get_all_doctors():
         cursor.execute(sql_query,params)
          #  fetching the doctors
         doctors= cursor.fetchall()
+        cursor.close()
     except mysql.connector.Error as exc:
         app.logger.error("Database error in get_all_doctors: %s", exc)
         return error_response(503, "SERVICE_UNAVAILABLE", "Could not read doctors from the database")
@@ -71,6 +81,7 @@ def get_doctor(doctor_id):
         cursor.execute(sql_query,params)
     #  fetching the doctors
         doctor = cursor.fetchone()
+        cursor.close()
     except mysql.connector.Error as exc:
         app.logger.error("Database error in get_doctor: %s", exc)
         return error_response(503, "SERVICE_UNAVAILABLE", "Could not read the doctor from the database")
@@ -91,19 +102,79 @@ def get_slots_sorted_by_date(doctor_id,):
     return []
 
 @app.get("/api/slots/<int:slot_id>")
-def get_doctor_slot(slot_id):
-    return {}
+def get_slot(slot_id):
+    sql_query = "SELECT slot_id, doctor_id, slot_date, start_time, status FROM slots WHERE slot_id = %s"
+    db_conn = None 
+    params =[slot_id] 
+    try:
+        db_conn =get_db_connection()
+        cursor = db_conn.cursor(dictionary=True) 
+        cursor.execute(sql_query, params)
+        slot = cursor.fetchone()
+        cursor.close()
+    except mysql.connector.Error as exc: 
+        app.logger.error("Database error in get_slot: %s" , exc)
+        return error_response(503 , "SERVICE_UNAVAILABLE","Could not read the slot from the database")
+    finally: 
+        if db_conn is not None and db_conn.is_connected():
+            db_conn.close()
+    
+    if slot is None: 
+        return error_response(404, "NOT_FOUND", f"Slot {slot_id} not found")
+    
 
+    return jsonify(slot_to_json(slot)),200
 
+def change_slot_status(current_status,target_status,slot_id,conflict_code , conflict_message):
+    update_query ="UPDATE slots SET status = %s  WHERE slot_id = %s AND status = current"
+    select_query = "SELECT slot_id, doctor_id, slot_date, start_time, status FROM slots WHERE slot_id = %s"
+    update_params = [target_status,slot_id,current_status]
+    select_params =[slot_id]
+    db_conn = None
+    try:
+        db_conn =get_db_connection()
+        cursor = db_conn.cursor(dictionary=True)
+        cursor.execute(update_query,update_params)
+        db_conn.commit()
+        is_updated = cursor.rowcount == 1
+        #  Reading the current status of the slot
+        cursor.execute(select_query,select_params)
+        slot = cursor.fetchone
+        cursor.close()
+    except mysql.connector.Error as exc: 
+        app.logger.error("Database error in change_slot_status: %s", exc)
+        if db_conn is not None and db_conn.is_connected():
+            db_conn.rollback()
+        return error_response(503, "SERVICE_UNAVAILABLE", "Could not update slot in the database")
+    
+    finally : 
+        if db_conn is not None and db_conn.is_connected():
+            db_conn.close()
+            
+    if slot is None:
+        return error_response(404, "NOT_FOUND",f"Slot {slot_id} not found")
+
+    if not is_updated:
+        return error_response(409, conflict_code, conflict_message)
+
+    else: 
+        return jsonify(slot_to_json(slot)),200
+
+    
 @app.put("/api/slots/<int:slot_id>/reserve")
 def reserve_slot(slot_id) :
-    return {}
+  return change_slot_status(current_status='AVAILABLE' , target_status='BOOKED' 
+                            ,conflict_code="SLOT_UNAVAILABLE", 
+                            conflict_message=f"Slot {slot_id} is already booked")
+    
+        
 
 
 @app.put("/api/slots/<int:slot_id>/release")
 def release_slot(slot_id):
-    return {}
-
+   return change_slot_status(current_status='BOOKED' , 
+                             target_status='AVAILABLE', conflict_code="INVALID_STATUS",
+                             conflict_message= f"Slot {slot_id} is not booked")
 
 @app.get("/health") 
 def get_health():
