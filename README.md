@@ -6,10 +6,7 @@ IS434 Service-Oriented Architecture, team project. A booking and billing system 
 
 | Name | Student ID | Owns |
 | --- | --- | --- |
-| Abdallah Mohammed | 20230231 | Doctor & Schedule Service |
-| Mohamed Akram | 20230322 | Patient Service |
-| Loai Hataba | 20230553 | Billing Service |
-| Hossam Mohammed | 20230121 | Appointment Service |
+
 
 ## Architecture
 
