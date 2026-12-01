@@ -3,7 +3,7 @@
 <%
     // Already logged in? Skip the form.
     if (session.getAttribute("patientId") != null) {
-        response.sendRedirect(request.getContextPath() + "/index.jsp");
+        response.sendRedirect(request.getContextPath() + "/doctors");
         return;
     }
     String error = (String) request.getAttribute("error");
@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log in – MediBook-T</title>
+  <title>Log in – MediBook-16</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
 <div class="shell">
 
   <aside class="brand-panel">
-    <p class="brand-name">MediBook-T</p>
+    <p class="brand-name">MediBook-16</p>
     <div>
       <h2 class="brand-line">Book your next visit.</h2>
       <p class="brand-sub">Choose a doctor, pick a time slot, and get your confirmation by email and SMS.</p>

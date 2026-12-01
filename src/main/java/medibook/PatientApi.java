@@ -1,5 +1,8 @@
 package medibook;
 
+import java.math.BigDecimal;
+import java.util.Locale;
+
 public final class PatientApi {
     private PatientApi() {
     }
@@ -33,5 +36,16 @@ public final class PatientApi {
             }
         }
         return escaped.toString();
+    }
+
+    public static String money(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        try {
+            return String.format(Locale.US, "%.2f EGP", new BigDecimal(raw));
+        } catch (NumberFormatException ex) {
+            return escapeHtml(raw);
+        }
     }
 }

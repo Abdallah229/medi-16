@@ -21,8 +21,6 @@ import java.util.Map;
 @WebServlet(urlPatterns = {"/login", "/register"})
 public final class PatientAuthServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private static final String PATIENT_SERVICE_URL =
-            System.getenv().getOrDefault("PATIENT_SERVICE_URL", "http://localhost:5004");
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3))
@@ -96,7 +94,7 @@ public final class PatientAuthServlet extends HttpServlet {
                     request.changeSessionId();
                     session.setAttribute("patientId", patientId.intValue());
                     session.setAttribute("patientName", patientName.textValue());
-                    response.sendRedirect(request.getContextPath() + "/index.jsp");
+                    response.sendRedirect(request.getContextPath() + "/doctors");
                     return;
                 }
             } else {
@@ -120,11 +118,8 @@ public final class PatientAuthServlet extends HttpServlet {
 
     private ApiResponse callPatientService(String path, Map<String, String> body)
             throws IOException, InterruptedException {
-        String serviceUrl = PATIENT_SERVICE_URL.endsWith("/")
-                ? PATIENT_SERVICE_URL.substring(0, PATIENT_SERVICE_URL.length() - 1)
-                : PATIENT_SERVICE_URL;
         HttpRequest serviceRequest = HttpRequest.newBuilder()
-                .uri(URI.create(serviceUrl + path))
+                .uri(URI.create(ServiceConfig.PATIENT_SERVICE_URL + path))
                 .timeout(Duration.ofSeconds(3))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)))

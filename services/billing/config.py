@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-TEAM_NUMBER = "T"
+TEAM_NUMBER = "16"
 
 SERVICE_PORT = 5003
 

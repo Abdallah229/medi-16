@@ -10,7 +10,7 @@ def get_db_connection():
 
 @app.get("/health") 
 def get_health():
-    return jsonify({"service" : "appointments" , "status" : "UP"}) ,200
+    return jsonify({"service" : "appointment" , "status" : "UP"}) ,200
 
 
 

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 # This service calls no other service, so there are no service URLs here.
 
 load_dotenv()
-TEAM_NUMBER = "T"
+TEAM_NUMBER = "16"
 
 SERVICE_PORT = 5002
 
